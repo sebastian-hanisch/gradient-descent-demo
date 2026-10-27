@@ -2,34 +2,36 @@
 
 **[→ Demo live ausprobieren](https://sebastianhanisch-gradient-descent-demo.streamlit.app/)**
 
-Erstes Stück (Wurzel) der **Nichtlineare-Optimierung-Reihe** der "Konzepte"-Reihe im Portfolio von
+Erste Demo der Konzepte zur **nichtlinearen Optimierung** im Portfolio von
 [Sebastian Hanisch](https://sebastianhanisch.net) – Operations Research und Machine Learning.
 Um eine glatte Funktion zu minimieren, ohne mehr über sie zu wissen als ihren Gradienten: gehe
 immer entlang des **negativen Gradienten** (Cauchy 1847) – bergab, so lange bis sich nichts mehr
 bessert. Wie schnell das geht, hängt stark davon ab, wie **schlecht konditioniert** die Funktion
 ist und wie die **Schrittweite** gewählt wird – beides hier selbst gemessen statt nur behauptet.
 
-**Einordnung in die Reihe:**
+**Einordnung in die Konzepte zur nichtlinearen Optimierung:**
 
 ```
-Gradientenabstieg (WURZEL)                       [DIESES STÜCK]
+Gradientenabstieg (Ausgangspunkt)                [DIESE DEMO]
  └─ Newton-Verfahren                             [gebaut]
       └─ Quasi-Newton (BFGS/L-BFGS)               [gebaut]
            └─ Lagrange-Multiplikatoren/KKT        [gebaut]
                 ├─ Straf-/Barriere-Verfahren      [gebaut]
                 └─ SQP                            [gebaut]
                      └─ Innere-Punkte-Verfahren   [gebaut]
- └─ Stochastische Gradientenverfahren             [gebaut, letztes Stück]
+ └─ Stochastische Gradientenverfahren             [gebaut, zweiter Ast]
 ```
 
 **Ergebnis in Kürze:** Bei exakter Liniensuche auf einer Quadratik mit Konditionszahl $\kappa$
 sagt die klassische Theorie eine Konvergenzrate von höchstens $\left(\frac{\kappa-1}{\kappa+1}\right)^2$
 je Schritt voraus (Nocedal & Wright 2006). Die hier gemessene Rate bleibt bei **jeder** geprüften
 Konditionszahl ($\kappa=2,10,50,200$) unter dieser Schranke – die Theorie hält, ist aber (wie die
-Novikoff-Schranke im Perceptron-Stück) ein gültiges, aber grobes Worst-Case-Versprechen. Bei
-fester Schrittweite gibt es eine **scharfe** Divergenzschwelle bei genau $\eta=2/\lambda_{\max}$:
-knapp darunter ($\eta=0{,}099$) konvergiert der Abstieg (wenn auch langsam), knapp darüber
-($\eta=0{,}101$) explodiert er um **26 Zehnerpotenzen** in nur 200 Schritten. Backtracking
+Novikoff-Schranke in der Perceptron-Demo) ein gültiges, aber grobes Worst-Case-Versprechen. Die
+Rate ist das geometrische Mittel der Funktionswert-Verhältnisse in den ersten Schritten (Fenster von höchstens 50 Funktionswerten); alle Messreihen nutzen Zufalls-Seed 0.
+Bei fester Schrittweite gibt es eine **scharfe** Divergenzschwelle bei genau $\eta=2/\lambda_{\max}$:
+knapp darunter ($\eta=0{,}099$) nähert sich der Abstieg dem Minimum (wenn auch langsam: $f=2{,}56\cdot10^{-3}$
+nach 200 Schritten), knapp darüber ($\eta=0{,}101$) wächst $f$ in 200 Schritten auf $2{,}28\cdot10^{4}$, und bei
+$\eta=0{,}110$ explodiert es auf $3{,}90\cdot10^{32}$. Backtracking
 (Armijo) braucht dagegen bis $\kappa=500$ weniger als die halbe Iterationszahl
 der klassischen "sicheren" festen Schrittweite $1/\lambda_{\max}$ – und ist bei $\kappa=500$ und
 $\kappa=2000$ der einzige der beiden Modi, der innerhalb des Budgets wirklich konvergiert (bei
@@ -48,7 +50,7 @@ Gradient und eine Schrittweite.
 
 | Hypothese | Ergebnis |
 |---|---|
-| Exakte Liniensuche auf einer Quadratik reproduziert die geschlossene Schrittweiten-Formel | ✅ max. relative Abweichung $1{,}27\cdot10^{-16}$ (Maschinengenauigkeit) |
+| Exakte Liniensuche auf einer Quadratik reproduziert die geschlossene Schrittweiten-Formel | ✅ max. relative Abweichung $1{,}27\cdot10^{-16}$ gegen eine Gittersuche, deren Mittelpunkt die Formel-Schrittweite selbst ist (aussagekräftig ist daher nur die Gitterfeinheit, nicht die Maschinengenauigkeit) |
 | Gemessene Konvergenzrate bleibt unter der theoretischen Schranke $\left(\frac{\kappa-1}{\kappa+1}\right)^2$ | ✅ bei allen vier geprüften Konditionszahlen |
 | Feste Schrittweite oberhalb $2/\lambda_{\max}$ divergiert, unterhalb konvergiert sie | ✅ scharfe Schwelle exakt bestätigt |
 | Backtracking (Armijo) braucht weniger Iterationen als die "sichere" feste Schrittweite $1/\lambda_{\max}$ | ✅ bei jeder geprüften Konditionszahl, mit wachsendem Vorsprung |
@@ -121,22 +123,24 @@ Divergenzschwelle, Backtracking-Vergleich, Gradienten-Check).
 ## Was nicht funktioniert hat / Grenzen
 
 Bei dieser Vormessung bestätigte sich jede Vorab-Hypothese – keine Plan-Korrektur nötig. **Echte
-Grenzen:** Nur unrestringierte Minimierung (Nebenbedingungen kommen erst ab Stück 4). Die
+Grenzen:** Nur unrestringierte Minimierung (Nebenbedingungen kommen erst in der Demo zu Lagrange/KKT). Die
 interaktive App hält die Quadratik bei Dimension 2 (damit die Kontur sichtbar bleibt); die
 Konditionszahl- und Backtracking-Sweeps laufen intern bei $d=10$, um zu zeigen, dass der Effekt
 nicht nur ein 2D-Artefakt ist. Kein Vergleich zu Newton/Quasi-Newton (kommt in den nächsten
-Stücken) – dieses Stück zeigt Gradientenabstieg für sich, nicht im Wettbewerb.
+Demos) – diese Demo zeigt Gradientenabstieg für sich, nicht im Wettbewerb.
 
 ## Tests
 
-40 Tests, `python -m pytest tests/ -v` (Laufzeit lokal ~8 Sekunden – alle Sweeps sind reine,
-schnelle lineare Algebra ohne Trainings-Chaotik):
+40 Tests, `python -m pytest tests/ -v` (alle Sweeps sind reine, schnelle lineare Algebra ohne
+Trainings-Chaotik):
 - `test_functions.py` – Testfunktionen, Konditionszahl-Konstruktion, Gradienten gegen finite
   Differenzen.
 - `test_optimizer.py` – alle drei Schrittweiten-Modi, Divergenz/Konvergenz.
 - `test_evaluation.py` – Sweep-Funktionen mit billigen Parametern.
-- `test_claims.py` – jede Zahl oben nachgerechnet, mit Toleranzband (Modul-Fixtures für die
-  teureren Sweeps).
+- `test_claims.py` – die Aussagen oben als Ungleichungen und Qualitäten geprüft (Rate unter der
+  Schranke, Divergenz über der Schwelle, Backtracking nie langsamer, Budget bei κ=2000), mit
+  Toleranzband (Modul-Fixtures für die teureren Sweeps). Die Zahlen der Tabellen stammen aus den
+  Auswertungsfunktionen in `gd_evaluation.py`, werden dort aber nicht einzeln geprüft.
 - `test_presets.py`, `test_app.py` – Presets, Regler-Extremwerte, Funktionswechsel, Footer.
 - `test_oracle_gradient_descent.py` – unabhängige Orakel: Eigenzerlegung (Pfad und Schrittzahl bei fester
   Schrittweite), `scipy.optimize` (Liniensuche, Rosenbrock-Gradient/Hesse-Matrix, BFGS-Minimum),

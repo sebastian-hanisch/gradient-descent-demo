@@ -1,4 +1,4 @@
-"""Jede Zahl aus README.md und App wird hier aus den echten Auswertungsfunktionen neu berechnet.
+"""Aussagen aus README.md und App werden hier aus den echten Auswertungsfunktionen neu berechnet - als Ungleichungen und Qualitaeten, nicht jede Tabellenzahl einzeln.
 Modul-Fixtures berechnen jeden Sweep nur einmal; Toleranzband statt exakter Gleichheit von
 Anfang an (Hauslehre aus rnn-demo/lstm-demo: chaotische Trajektorien ueber viele Schritte sind
 nicht bit-reproduzierbar zwischen Plattformen). Hier sind die meisten Groessen aber deterministische

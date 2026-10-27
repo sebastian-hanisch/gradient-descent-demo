@@ -2,7 +2,7 @@
 
 Sebastian Hanisch - Operations Research und Machine Learning
 
-Erstes Stück (Wurzel) der "Nichtlineare Optimierung"-Reihe der "Konzepte"-Reihe:
+Erste Demo der Konzepte zur nichtlinearen Optimierung:
 Gradientenabstieg -> Newton-Verfahren -> Quasi-Newton (BFGS/L-BFGS) -> Lagrange/KKT ->
 {Straf-/Barriere-Verfahren, SQP -> Innere-Punkte-Verfahren} + Stochastische Gradientenverfahren.
 Diese App zeigt den einfachsten Weg, eine glatte Funktion zu minimieren: immer entlang des
@@ -86,11 +86,26 @@ st.markdown(
     "Um eine glatte Funktion zu minimieren, ohne mehr über sie zu wissen als ihren Gradienten: "
     "gehe immer entlang des **negativen Gradienten** (Cauchy 1847) — bergab, so lange bis sich "
     "nichts mehr bessert. Wie schnell das geht, hängt stark davon ab, wie **schlecht "
-    "konditioniert** die Funktion ist und wie die **Schrittweite** gewählt wird. Dieses Stück "
+    "konditioniert** die Funktion ist und wie die **Schrittweite** gewählt wird. Diese Demo "
     "misst beides selbst, statt es nur zu behaupten."
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/gradientenabstieg-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Stellen Sie sich vor, Sie stehen im Nebel an einem Hang und gehen immer dorthin, wo es am steilsten bergab geht. Das ist der Gradientenabstieg: Der **Gradient** zeigt die Richtung des steilsten Anstiegs, das Verfahren geht die Gegenrichtung, Schritt für Schritt, bis sich kaum noch etwas bessert.
+
+Wie weit jeder Schritt reicht, heißt **Schrittweite**. Zu kurze Schritte dauern unnötig lange. Zu lange Schritte schießen über das Ziel hinaus und schaukeln sich auf, bis der Abstieg davonläuft. Die Grenze dazwischen ist scharf, wie die Messung zur Divergenzschwelle im Expander „📐 Mathematische Formulierung“ zeigt.
+
+Ist die Funktion **schlecht konditioniert**, gleicht sie einem langen, schmalen Graben: Die steilste Richtung zeigt dann quer zur Sohle statt entlang, und der Pfad zickzackt. **Backtracking** probiert die Schrittweite unterwegs aus und kommt auch dort an, wo die vorsichtige feste Schrittweite im Schrittbudget nicht ans Ziel reicht.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/gradientenabstieg-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
-    "Wurzel der 'Nichtlineare Optimierung'-Reihe. Folgestücke (alle gebaut): "
+    "Erste Demo der Konzepte zur nichtlinearen Optimierung. Weitere Demos dazu (alle gebaut): "
     "Newton-Verfahren, Quasi-Newton (BFGS/L-BFGS), Lagrange/KKT, Straf-/Barriere-Verfahren, "
     "SQP, Innere-Punkte-Verfahren, Stochastische Gradientenverfahren."
 )
@@ -156,10 +171,10 @@ with st.sidebar:
                          step=10, key="widget_max_iter", on_change=pr.store_from_widget,
                          args=("max_iter",))
     ss["max_iter"] = max_iter
-    seed = st.number_input("Seed", value=ss["seed"], step=1, key="widget_seed",
+    seed = st.number_input("Zufalls-Seed", value=ss["seed"], step=1, key="widget_seed",
                            on_change=pr.store_from_widget, args=("seed",))
     ss["seed"] = seed
-    st.button("🎲 Zufälliger Seed", on_click=pr.randomize_seed)
+    st.button("🎲 Neuer Zufalls-Seed", on_click=pr.randomize_seed)
 
 pr.sync_query_params(dict(func=func, mode=mode, kappa=kappa, eta=eta, max_iter=max_iter, seed=seed))
 
@@ -211,18 +226,36 @@ st.markdown(
     "| Feste Schrittweite unter der Schwelle 2/λmax | Oberhalb der Schwelle divergiert "
     "Gradientenabstieg katastrophal (siehe 📐-Abschnitt) | Backtracking-Liniensuche |\n"
     "| Nur Gradient bekannt, keine Krümmung | Konvergenz linear, nicht quadratisch, und stark "
-    "konditionszahlabhängig | Newton-Verfahren (nächstes Stück) |\n"
-    "| Keine Nebenbedingungen | Reine unrestringierte Minimierung | Lagrange/KKT (Stück 4) |\n"
+    "konditionszahlabhängig | Newton-Verfahren (nächste Demo) |\n"
+    "| Keine Nebenbedingungen | Reine unrestringierte Minimierung | Lagrange/KKT (eigene Demo) |\n"
 )
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/gradientenabstieg-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist eine glatte Funktion $f$ mit Gradient $\nabla f$ und ein Startpunkt $x_0$. Gesucht ist ein Punkt mit möglichst kleinem Funktionswert. Auf einer Quadratik mit Matrix $A$ lassen sich Schrittweite, Divergenzschwelle und Konvergenzrate in geschlossener Form angeben.
+
+| Symbol | Bedeutung |
+|---|---|
+| $x_k$ | Punkt nach $k$ Schritten |
+| $\nabla f(x_k)$ | Gradient: Richtung des steilsten Anstiegs an der Stelle $x_k$ |
+| $\eta_k$ | Schrittweite im $k$-ten Schritt |
+| $A$ | symmetrische, positiv definite Matrix der Quadratik $f(x)=\tfrac12 x^\top A x$ |
+| $\lambda_{\max}(A)$ | größter Eigenwert von $A$ (Richtung der stärksten Krümmung) |
+| $\kappa$ | Konditionszahl: Verhältnis von größtem zu kleinstem Eigenwert, also wie langgestreckt der Graben ist |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/gradientenabstieg-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Update:** $x_{k+1}=x_k-\eta_k\nabla f(x_k)$.
 
 **Exakte Liniensuche auf einer Quadratik** $f(x)=\tfrac12 x^\top A x$: die optimale Schrittweite
 hat eine geschlossene Formel, $\eta_k=\dfrac{\nabla f(x_k)^\top\nabla f(x_k)}{\nabla
-f(x_k)^\top A\,\nabla f(x_k)}$ — hier gegen eine numerische 1D-Minimierung geprüft.
+f(x_k)^\top A\,\nabla f(x_k)}$ — hier gegen eine Gittersuche entlang der Richtung geprüft.
 
 **Divergenzschwelle bei fester Schrittweite:** $\eta<2/\lambda_{\max}(A)$ ist notwendig für
 Konvergenz.
@@ -236,8 +269,8 @@ Konvergenz.
                     use_container_width=True)
     st.caption(
         f"Theoretische Schwelle hier: η < {thr['theoretical_threshold']:.4f}. Unterhalb "
-        "konvergiert Gradientenabstieg, oberhalb divergiert er messbar (Balken rechts der "
-        "gestrichelten Linie explodieren um viele Zehnerpotenzen)."
+        "nähert sich Gradientenabstieg dem Minimum, oberhalb wächst der Funktionswert (Balken rechts der "
+        "gestrichelten Linie); bei größerem Abstand zur Schwelle explodiert er um viele Zehnerpotenzen."
     )
 
     bt = _backtracking_vs_fixed()
