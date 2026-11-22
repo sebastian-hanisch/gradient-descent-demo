@@ -104,7 +104,7 @@ Ab $\kappa=500$ erreicht die feste Schrittweite ihr Budget, **ohne wirklich konv
 
 - `gd_functions.py` – Testfunktionen: Quadratik $f(x)=\tfrac12 x^\top Ax$ mit kontrollierter
   Konditionszahl (Eigenwerte log-verteilt, zufällig rotiert) und Rosenbrock-Funktion; je
-  Funktionswert, Gradient und Hesse-Matrix von Hand hergeleitet.
+  Funktionswert, Gradient und Hesse-Matrix analytisch hergeleitet.
 - `gd_optimizer.py` – `gradient_descent()` mit drei Schrittweiten-Modi: fest, exakte Liniensuche
   (geschlossene Formel), Backtracking/Armijo.
 - `gd_evaluation.py` – Konditionszahl-Sweep, Divergenzschwelle, Backtracking-vs-fest-Vergleich,
