@@ -38,7 +38,7 @@ def analyse_rosenbrock(mode: str, eta: float, max_iter: int, x0=(-1.2, 1.0)) -> 
 
 def condition_number_sweep(kappas=(2, 10, 50, 200), dim=10, seed=0, max_iter=500) -> list:
     """Gemessene Konvergenzrate (exakte Liniensuche) gegen die klassische Schranke
-    ((kappa-1)/(kappa+1))^2 (Nocedal & Wright, Numerical Optimization, Thm. 3.4)."""
+    ((kappa-1)/(kappa+1))^2 (Kantorowitsch-Ungleichung; Freund, MIT OCW 15.084J, Abschnitt 3)."""
     rows = []
     for kappa in kappas:
         A = fn.random_spd_matrix(dim, kappa, seed)

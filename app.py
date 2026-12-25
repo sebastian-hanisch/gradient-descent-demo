@@ -263,6 +263,8 @@ Konvergenz.
     )
     err = _exact_line_search_check()
     st.metric("Exakte Liniensuche: max. relative Abweichung von der Formel", f"{err:.2e}")
+    st.caption("Vergleich mit dem Minimum aus 20.000 Schrittweiten zwischen 0 und dem Doppelten der Formel. Der Formelwert "
+               "liegt selbst auf diesem Gitter: Ein Wert nahe 0 belegt die Formel nur auf die Gitterweite, relativ 0,0001.")
 
     thr = _divergence_threshold()
     st.plotly_chart(viz.build_divergence_figure(thr), key="divergence_chart",
@@ -289,8 +291,11 @@ Konvergenz.
 
     st.markdown(
         "**Literatur:** Cauchy, A.-L. (1847). *Méthode générale pour la résolution des systèmes "
-        "d'équations simultanées.* Comptes Rendus de l'Académie des Sciences, 25, 536–538. — "
-        "Nocedal, J. & Wright, S. J. (2006). *Numerical Optimization* (2. Aufl.). Springer."
+        "d'équations simultanées.* Comptes Rendus de l'Académie des Sciences, 25, 536–538 (Zuschreibung nach "
+        "C. Lemaréchal, *Cauchy and the Gradient Method*, Documenta Mathematica, Extra Volume ISMP, 2012, 251–254). — "
+        "R. M. Freund, *The Steepest Descent Algorithm for Unconstrained Optimization*, MIT OpenCourseWare 15.084J, "
+        "2004, Abschnitt 3 (Konvergenzrate auf Quadratiken). — S. Boyd, L. Vandenberghe, *Convex Optimization*, "
+        "2004, Abschnitte 9.2 und 9.3 (Backtracking)."
     )
     st.caption(
         "Implementiert in `gd_functions.py` (Testfunktionen), `gd_optimizer.py` "

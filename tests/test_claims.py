@@ -60,10 +60,21 @@ def test_claim_backtracking_never_needs_more_iterations_than_fixed(backtracking_
 def test_claim_backtracking_solves_high_condition_case_fixed_does_not(backtracking_rows):
     """Bei kappa=2000 erreicht die 'sichere' feste Schrittweite das Budget von 2000 Iterationen,
     ohne wirklich konvergiert zu sein (f_final >> 0); Backtracking konvergiert innerhalb des
-    Budgets auf Maschinengenauigkeit."""
+    Budgets (Abbruchschwelle: Gradientennorm unter 1e-10)."""
     row = next(r for r in backtracking_rows if r["kappa"] == 2000)
     assert row["fixed_final"] > 1e-4
     assert row["backtrack_final"] < 1e-10
+
+
+def test_claim_backtracking_table_iteration_counts(backtracking_rows):
+    """README-Tabelle. Bei kappa=500 hängt die Schrittzahl empfindlich an der Rundung (380 bis 510 unter Störungen), deshalb nur ein Band."""
+    iters = {r["kappa"]: r["backtrack_iters"] for r in backtracking_rows}
+    for kappa, expected in ((5, 43), (20, 131), (100, 887), (2000, 1896)):
+        assert abs(iters[kappa] - expected) <= 0.02 * expected, (kappa, iters[kappa])
+    assert 350 <= iters[500] <= 550, iters[500]
+    for row in backtracking_rows:
+        if row["kappa"] <= 500:
+            assert row["backtrack_iters"] < 0.5 * row["fixed_iters"], row
 
 
 def test_claim_gradient_check_below_1e_minus_6():

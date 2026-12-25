@@ -24,18 +24,18 @@ Gradientenabstieg (Ausgangspunkt)                [DIESE DEMO]
 
 **Ergebnis in Kürze:** Bei exakter Liniensuche auf einer Quadratik mit Konditionszahl $\kappa$
 sagt die klassische Theorie eine Konvergenzrate von höchstens $\left(\frac{\kappa-1}{\kappa+1}\right)^2$
-je Schritt voraus (Nocedal & Wright 2006). Die hier gemessene Rate bleibt bei **jeder** geprüften
+je Schritt voraus (Kantorowitsch-Schranke, siehe Literatur). Die hier gemessene Rate bleibt bei **jeder** geprüften
 Konditionszahl ($\kappa=2,10,50,200$) unter dieser Schranke – die Theorie hält, ist aber (wie die
 Novikoff-Schranke in der Perceptron-Demo) ein gültiges, aber grobes Worst-Case-Versprechen. Die
 Rate ist das geometrische Mittel der Funktionswert-Verhältnisse in den ersten Schritten (Fenster von höchstens 50 Funktionswerten); alle Messreihen nutzen Zufalls-Seed 0.
-Bei fester Schrittweite gibt es eine **scharfe** Divergenzschwelle bei genau $\eta=2/\lambda_{\max}$:
+Bei fester Schrittweite liegt die Divergenzschwelle auf einer Quadratik theoretisch bei genau $\eta=2/\lambda_{\max}$; gemessen ist sie zwischen dem 0,99- und dem 1,01-fachen davon eingeklammert:
 knapp darunter ($\eta=0{,}099$) nähert sich der Abstieg dem Minimum (wenn auch langsam: $f=2{,}56\cdot10^{-3}$
 nach 200 Schritten), knapp darüber ($\eta=0{,}101$) wächst $f$ in 200 Schritten auf $2{,}28\cdot10^{4}$, und bei
 $\eta=0{,}110$ explodiert es auf $3{,}90\cdot10^{32}$. Backtracking
 (Armijo) braucht dagegen bis $\kappa=500$ weniger als die halbe Iterationszahl
 der klassischen "sicheren" festen Schrittweite $1/\lambda_{\max}$ – und ist bei $\kappa=500$ und
 $\kappa=2000$ der einzige der beiden Modi, der innerhalb des Budgets wirklich konvergiert (bei
-$\kappa=2000$ ist der Vorsprung nur noch klein: 1.896 Schritte gegenüber dem Budget von 2.000).
+$\kappa=2000$ braucht Backtracking 1.896 Schritte; die feste Schrittweite steht nach 2.000 Schritten noch bei $f=1{,}03\cdot10^{-2}$, wie viele sie bräuchte, ist nicht gemessen).
 
 ## Warum dieses Problem
 
@@ -50,9 +50,9 @@ Gradient und eine Schrittweite.
 
 | Hypothese | Ergebnis |
 |---|---|
-| Exakte Liniensuche auf einer Quadratik reproduziert die geschlossene Schrittweiten-Formel | ✅ max. relative Abweichung $1{,}27\cdot10^{-16}$ gegen eine Gittersuche, deren Mittelpunkt die Formel-Schrittweite selbst ist (aussagekräftig ist daher nur die Gitterfeinheit, nicht die Maschinengenauigkeit) |
+| Exakte Liniensuche auf einer Quadratik reproduziert die geschlossene Schrittweiten-Formel | ✅ das Minimum einer Gittersuche (20.000 Schrittweiten zwischen 0 und 2·η aus der Formel) liegt beim Formelwert (gemessene Abweichung 0,0). Der Formelwert ist selbst ein Gitterpunkt: geprüft ist die Formel damit nur auf die Gitterweite, relativ $10^{-4}$ |
 | Gemessene Konvergenzrate bleibt unter der theoretischen Schranke $\left(\frac{\kappa-1}{\kappa+1}\right)^2$ | ✅ bei allen vier geprüften Konditionszahlen |
-| Feste Schrittweite oberhalb $2/\lambda_{\max}$ divergiert, unterhalb konvergiert sie | ✅ scharfe Schwelle exakt bestätigt |
+| Feste Schrittweite oberhalb $2/\lambda_{\max}$ divergiert, unterhalb konvergiert sie | ✅ beim 0,99-fachen noch Annäherung, beim 1,01-fachen Divergenz (nicht genauer eingeklammert) |
 | Backtracking (Armijo) braucht weniger Iterationen als die "sichere" feste Schrittweite $1/\lambda_{\max}$ | ✅ bei jeder geprüften Konditionszahl, mit wachsendem Vorsprung |
 | Gradienten-Check gegen finite Differenzen unter $10^{-6}$ | ✅ Quadratik $1{,}93\cdot10^{-10}$, Rosenbrock $1{,}06\cdot10^{-10}$ |
 
@@ -87,11 +87,11 @@ $=1/\lambda_{\max}$):
 | 5 | 89 | 43 | $4{,}73\cdot10^{-21}$ | $1{,}87\cdot10^{-21}$ |
 | 20 | 386 | 131 | $4{,}88\cdot10^{-21}$ | $3{,}15\cdot10^{-21}$ |
 | 100 | 1.969 | 887 | $4{,}98\cdot10^{-21}$ | $3{,}22\cdot10^{-21}$ |
-| 500 | 2.000 (Budget) | 500 | $3{,}61\cdot10^{-7}$ | $3{,}89\cdot10^{-21}$ |
+| 500 | 2.000 (Budget) | 467 | $3{,}61\cdot10^{-7}$ | $3{,}17\cdot10^{-21}$ |
 | 2.000 | 2.000 (Budget) | 1.896 | $1{,}03\cdot10^{-2}$ | $4{,}62\cdot10^{-21}$ |
 
 Ab $\kappa=500$ erreicht die feste Schrittweite ihr Budget, **ohne wirklich konvergiert zu sein**
-– Backtracking dagegen liegt bei jeder Konditionszahl auf Maschinengenauigkeit.
+– Backtracking dagegen erreicht bei jeder dieser Konditionszahlen die Abbruchschwelle (Gradientennorm unter $10^{-10}$, $f$ dann in der Größenordnung $10^{-21}$). Die Schrittzahl bei $\kappa=500$ hängt empfindlich an der Rundung: Bei 24 Störungen des Startpunkts um relativ $10^{-14}$ lag sie zwischen 380 und 510 (bei $\kappa=5$, 20, 100 und 2.000 blieb sie gleich).
 
 **Rosenbrock-Funktion** (Start $(-1{,}2,\ 1{,}0)$, Optimum $(1,1)$):
 
@@ -106,7 +106,7 @@ Ab $\kappa=500$ erreicht die feste Schrittweite ihr Budget, **ohne wirklich konv
   Konditionszahl (Eigenwerte log-verteilt, zufällig rotiert) und Rosenbrock-Funktion; je
   Funktionswert, Gradient und Hesse-Matrix analytisch hergeleitet.
 - `gd_optimizer.py` – `gradient_descent()` mit drei Schrittweiten-Modi: fest, exakte Liniensuche
-  (geschlossene Formel), Backtracking/Armijo.
+  (geschlossene Formel), Backtracking/Armijo (Startschrittweite 1, Halbierung, Armijo-Konstante α = 0,3).
 - `gd_evaluation.py` – Konditionszahl-Sweep, Divergenzschwelle, Backtracking-vs-fest-Vergleich,
   Korrektheits-Kette (exakte Liniensuche-Formel), Gradienten-Check.
 - `gd_visualization.py` – Plotly: 2D-Kontur+Trajektorie, Konvergenzkurve, Konditionszahl-vs-Rate,
@@ -131,7 +131,7 @@ Demos) – diese Demo zeigt Gradientenabstieg für sich, nicht im Wettbewerb.
 
 ## Tests
 
-40 Tests, `python -m pytest tests/ -v` (alle Sweeps sind reine, schnelle lineare Algebra ohne
+41 Tests, `python -m pytest tests/ -v` (alle Sweeps sind reine, schnelle lineare Algebra ohne
 Trainings-Chaotik):
 - `test_functions.py` – Testfunktionen, Konditionszahl-Konstruktion, Gradienten gegen finite
   Differenzen.
@@ -139,8 +139,9 @@ Trainings-Chaotik):
 - `test_evaluation.py` – Sweep-Funktionen mit billigen Parametern.
 - `test_claims.py` – die Aussagen oben als Ungleichungen und Qualitäten geprüft (Rate unter der
   Schranke, Divergenz über der Schwelle, Backtracking nie langsamer, Budget bei κ=2000), mit
-  Toleranzband (Modul-Fixtures für die teureren Sweeps). Die Zahlen der Tabellen stammen aus den
-  Auswertungsfunktionen in `gd_evaluation.py`, werden dort aber nicht einzeln geprüft.
+  Toleranzband (Modul-Fixtures für die teureren Sweeps), dazu die Schrittzahlen der Backtracking-Tabelle
+  (±2 %, bei κ=500 als Band). Die übrigen Tabellenzahlen stammen aus den Auswertungsfunktionen in
+  `gd_evaluation.py`, werden aber nicht einzeln geprüft.
 - `test_presets.py`, `test_app.py` – Presets, Regler-Extremwerte, Funktionswechsel, Footer.
 - `test_oracle_gradient_descent.py` – unabhängige Orakel: Eigenzerlegung (Pfad und Schrittzahl bei fester
   Schrittweite), `scipy.optimize` (Liniensuche, Rosenbrock-Gradient/Hesse-Matrix, BFGS-Minimum),
@@ -161,8 +162,9 @@ Trainings-Chaotik):
 
 ## Bewusst nicht umgesetzt
 
-Kein Vergleich gegen SciPy/andere Solver – die Konvergenz wird gegen das **bekannte exakte
-Optimum** geprüft ($x^*=0$ bzw. $(1,1)$), eine stärkere Garantie als ein Solver-Kreuzvergleich.
+Kein Solver-Vergleich in der App – die Konvergenz wird gegen das **bekannte exakte
+Optimum** geprüft ($x^*=0$ bzw. $(1,1)$). Die Tests vergleichen zusätzlich Liniensuche, Rosenbrock-Ableitungen
+und Minimum mit SciPy.
 Keine höherdimensionale interaktive Kontur (bleibt bei $d=2$ für die Visualisierung) – die
 höherdimensionalen Sweeps zeigen den allgemeinen Fall separat.
 
@@ -179,7 +181,11 @@ streamlit run app.py
 
 - Cauchy, A.-L. (1847). *Méthode générale pour la résolution des systèmes d'équations
   simultanées.* Comptes Rendus de l'Académie des Sciences, 25, 536–538.
-- Nocedal, J. & Wright, S. J. (2006). *Numerical Optimization* (2. Aufl.). Springer.
+  (Zuschreibung nach C. Lemaréchal, *Cauchy and the Gradient Method*, Documenta Mathematica, Extra Volume ISMP,
+  2012, 251–254.)
+- R. M. Freund (2004). *The Steepest Descent Algorithm for Unconstrained Optimization*, MIT OpenCourseWare 15.084J,
+  Abschnitt 3 (Konvergenzrate auf Quadratiken, Kantorowitsch-Ungleichung).
+- S. Boyd & L. Vandenberghe (2004). *Convex Optimization*, Abschnitte 9.2 und 9.3 (Backtracking, Algorithmus 9.2).
 
 ---
 
